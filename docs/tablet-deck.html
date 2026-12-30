@@ -261,7 +261,6 @@ flowchart LR
 winget install Git.Git OpenJS.NodeJS.LTS
 git clone https://github.com/lorenzoperrotta/tablet-deck.git $HOME\tablet-deck
 cd $HOME\tablet-deck</code></pre>
-      <p>El repo es privado: Git abre una ventana para iniciar sesión en GitHub con la cuenta personal.</p>
 
       <h3>2. ADB</h3>
       <p>Bajar <a href="https://developer.android.com/tools/releases/platform-tools">platform-tools para Windows</a> y descomprimirlo de forma que quede <code>tablet-deck\platform-tools\adb.exe</code>. No va al repo porque son binarios de Google.</p>
@@ -304,7 +303,6 @@ cd $HOME\tablet-deck</code></pre>
       <pre><code>sudo apt install -y git
 git clone https://github.com/lorenzoperrotta/tablet-deck.git ~/tablet-deck
 cd ~/tablet-deck</code></pre>
-      <p>El repo es privado: <code>git clone</code> pide el usuario de GitHub y, como contraseña, un token personal (GitHub › Settings › Developer settings › Personal access tokens). Otra opción: <code>sudo apt install gh</code>, <code>gh auth login</code> y <code>gh repo clone lorenzoperrotta/tablet-deck ~/tablet-deck</code>.</p>
 
       <h3>2. Instalar</h3>
       <pre><code>./linux/install.sh      <span class="c"># pide la contraseña para sudo</span></code></pre>

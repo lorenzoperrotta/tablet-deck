@@ -20,9 +20,7 @@ git clone https://github.com/lorenzoperrotta/tablet-deck.git ~/tablet-deck
 cd ~/tablet-deck
 ```
 
-El repo es privado, así que `git clone` pide usuario y contraseña de GitHub. Como contraseña va un **token personal**, no la contraseña de la cuenta: crealo en GitHub › Settings › Developer settings › Personal access tokens, con permiso de lectura sobre el repo.
-
-Otra opción es instalar `gh` (`sudo apt install gh`), correr `gh auth login` y después `gh repo clone lorenzoperrotta/tablet-deck ~/tablet-deck`.
+El repo es público, así que no hace falta una cuenta de GitHub para bajarlo.
 
 ## 2. Correr el instalador
 
