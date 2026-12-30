@@ -1,0 +1,22 @@
+# Secretos y tokens (se generan solos en cada PC)
+token.txt
+chrome-ext/token.js
+spotify.json
+spotify-token.json
+
+# Estado y caché locales
+spotify-library.json
+spotify-pins.json
+spotify-backoff.json
+tablet-ip.txt
+tablet-bright.json
+deck.log
+*.log
+
+# Binarios de Google (bajar aparte, ver README) y copias viejas
+platform-tools/
+_backup-*/
+helper/*.bak.exe
+
+node_modules/
+.DS_Store

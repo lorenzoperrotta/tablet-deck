@@ -1,0 +1,14 @@
+# Plantilla: linux/install.sh reemplaza @YDOTOOLD@ y la copia a ~/.config/systemd/user/
+# Daemon de ydotool: simula teclas en Wayland (helper/linux/deckhelper.js usa este socket).
+[Unit]
+Description=ydotoold para Tablet Deck
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=@YDOTOOLD@ --socket-path=%t/ydotool.sock --socket-perm=0600
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

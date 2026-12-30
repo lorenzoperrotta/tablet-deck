@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Tablet Deck",
+  "description": "Deja que el deck de la tablet vaya a una pestaña ya abierta en lugar de abrir una nueva, y maneja la cámara y el micrófono de Google Meet.",
+  "version": "1.2",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabs", "alarms", "scripting"],
+  "host_permissions": ["https://meet.google.com/*"],
+  "background": { "service_worker": "background.js" }
+}

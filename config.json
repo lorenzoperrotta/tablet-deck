@@ -1,0 +1,32 @@
+{
+  "port": 8777,
+  "shortcuts": [
+    { "id": "panel",    "label": "Panel Tucán", "short": "Tu", "color": "#F78700", "img": "icon-tucan.png",
+      "web": "https://app.tucan.la", "match": ["https://app.tucan.la"] },
+    { "id": "sprint",   "label": "Sprint Tracker", "short": "N", "color": "#e8e8e8", "fg": "#111", "img": "icon-notion.png",
+      "web": "https://app.notion.com/p/weareloveat/Sprint-tracker-2120af982fdd8070a98bd04998cdcb21",
+      "match": ["2120af982fdd8070a98bd04998cdcb21"] },
+    { "id": "gmail",    "label": "Gmail",       "short": "M",  "color": "#EA4335", "img": "icon-gmail.png",
+      "web": "https://mail.google.com", "match": ["https://mail.google.com"] },
+    { "id": "calendar", "label": "Calendar",    "short": "31", "color": "#4285F4", "img": "calendar-today",
+      "web": "https://calendar.google.com", "match": ["https://calendar.google.com"] },
+    { "id": "whatsapp", "label": "WhatsApp",    "short": "W",  "color": "#25D366", "img": "icon-whatsapp.png",
+      "proc": "WhatsApp.Root", "target": "shell:AppsFolder\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App" },
+    { "id": "vscode",   "label": "VS Code",     "short": "</>", "color": "#007ACC", "img": "icon-vscode.png",
+      "proc": "Code", "title": "prd-factory", "hold": "vscode-theme",
+      "target": "C:\\Users\\loren\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe", "args": "\"C:\\Users\\loren\\prd-factory\"" },
+    { "id": "shot",     "label": "Captura", "icon": "screen", "color": "#8e44ad",
+      "keys": [91, 44], "msg": "Captura guardada en Imágenes › Capturas de pantalla" },
+    { "id": "snip",     "label": "Recorte",  "icon": "crop",   "color": "#8e44ad",
+      "keys": [91, 16, 83] },
+    { "id": "clip",     "label": "Portapapeles",     "icon": "clip",   "color": "#5d6d7e",
+      "keys": [91, 86] },
+    { "id": "rec",      "label": "Grabar",  "icon": "rec",    "color": "#c0392b",
+      "keys": [91, 18, 82], "msg": "Grabación iniciada/detenida (Win+Alt+R)" },
+    { "id": "taskmgr",  "label": "Tareas", "icon": "pulse",  "color": "#2e86c1",
+      "keys": [17, 16, 27] },
+    { "id": "settings", "label": "Configuración", "icon": "gear", "color": "#566573",
+      "proc": "SystemSettings", "target": "ms-settings:" }
+  ],
+  "slots": 12
+}
