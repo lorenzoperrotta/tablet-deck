@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tablet Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Guía técnica de una columna con índice lateral fijo en escritorio */
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --raised: #efede8;
+    --fg: #1c1b19;
+    --muted: #5f5c55;
+    --line: #dedad2;
+    --accent: #d97300;      /* naranja del deck (bloquear PC, pomodoro) */
+    --accent-soft: #fbe8d2;
+    --ok: #1f9d55;          /* verde de reproducción */
+    --ok-soft: #dff3e6;
+    --warn: #b4541a;
+    --code-bg: #1d1c1a;
+    --code-fg: #ece8e0;
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141413; --surface: #1c1c1a; --raised: #252522; --fg: #ecebe6; --muted: #a29f97; --line: #33322e;
+      --accent: #f78700; --accent-soft: #3a2713; --ok: #2bbf66; --ok-soft: #173223; --warn: #f0925a;
+      --code-bg: #0e0e0d; --code-fg: #ece8e0; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141413; --surface: #1c1c1a; --raised: #252522; --fg: #ecebe6; --muted: #a29f97; --line: #33322e;
+    --accent: #f78700; --accent-soft: #3a2713; --ok: #2bbf66; --ok-soft: #173223; --warn: #f0925a;
+    --code-bg: #0e0e0d; --code-fg: #ece8e0; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15.5px; line-height: 1.6; }
+  img { max-width: 100%; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 80px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 60px; } nav.toc { position: static !important; } }
+  nav.toc { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; font-size: 13.5px; }
+  nav.toc .brand { font-family: var(--font-display); font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  nav.toc .brand i { width: 26px; height: 26px; border-radius: 7px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 4px; background: var(--code-bg); }
+  nav.toc .brand i b { border-radius: 1.5px; background: #3a3a37; }
+  nav.toc .brand i b:nth-child(1), nav.toc .brand i b:nth-child(5) { background: #f78700; }
+  nav.toc .brand i b:nth-child(3), nav.toc .brand i b:nth-child(9) { background: #2bbf66; }
+  nav.toc .brand i b:nth-child(7) { background: #e5484d; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 4px 10px; border-radius: 6px; border-left: 2px solid transparent; }
+  nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); background: var(--raised); outline: none; }
+  main { min-width: 0; }
+  header.hero { padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-family: var(--font-display); font-size: clamp(34px, 5vw, 48px); line-height: 1.05; margin: 10px 0 14px; letter-spacing: -.02em; text-wrap: balance; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 64ch; margin: 0; }
+  section { padding-top: 40px; scroll-margin-top: 16px; }
+  h2 { font-family: var(--font-display); font-size: 26px; letter-spacing: -.01em; margin: 0 0 6px; text-wrap: balance; }
+  h3 { font-family: var(--font-display); font-size: 18px; margin: 26px 0 6px; }
+  p, li { max-width: 70ch; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); margin-top: 0; }
+  ul, ol.steps { padding-left: 20px; }
+  li { margin: 4px 0; }
+  code { font-family: var(--font-mono); font-size: .88em; background: var(--raised); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code-bg); color: var(--code-fg); font-family: var(--font-mono); font-size: 13px; line-height: 1.55; padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 10px 0; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  pre .c { color: #8f8a80; }
+  .tbl { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--font-display); font-weight: 600; font-size: 13px; background: var(--raised); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 500; }
+  .note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note b:first-child { font-family: var(--font-display); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .panel h4 { font-family: var(--font-display); font-size: 15px; margin: 0 0 4px; }
+  .panel p, .panel li { font-size: 14px; color: var(--muted); }
+  .panel ul { margin: 6px 0 0; }
+  /* mini diagrama: la barra de batería con el rango 40–80 */
+  .batt { margin: 16px 0 8px; }
+  .batt .bar { position: relative; height: 26px; border-radius: 6px; background: var(--raised); border: 1px solid var(--line); overflow: hidden; }
+  .batt .band { position: absolute; top: 0; bottom: 0; left: 40%; width: 40%; background: var(--ok-soft); border-left: 2px solid var(--ok); border-right: 2px solid var(--ok); }
+  .batt .scale { position: relative; height: 18px; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+  .batt .scale span { position: absolute; transform: translateX(-50%); top: 3px; }
+  .batt .lbl { position: absolute; top: 4px; font-size: 12px; font-family: var(--font-mono); color: var(--fg); }
+  .kbd { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface); white-space: nowrap; }
+  .flow { margin: 14px 0; }
+  .mermaid-diagram { margin-block: 4px; }
+  .mermaid-diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc" aria-label="Índice">
+    <div class="brand"><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>Tablet Deck</div>
+    <ol>
+      <li><a href="#como-funciona">Cómo funciona</a></li>
+      <li><a href="#que-hace">Qué hace</a></li>
+      <li><a href="#gestos">Gestos</a></li>
+      <li><a href="#bateria">Batería de la tablet</a></li>
+      <li><a href="#tablet">Preparar la tablet</a></li>
+      <li><a href="#windows">Instalación en Windows</a></li>
+      <li><a href="#ubuntu">Instalación en Ubuntu</a></li>
+      <li><a href="#spotify">Conectar Spotify</a></li>
+      <li><a href="#macos">Llevarlo a macOS</a></li>
+      <li><a href="#otra-tablet">Usar otra tablet</a></li>
+      <li><a href="#mantenimiento">Archivos y problemas</a></li>
+      <li><a href="#limites">Límites conocidos</a></li>
+      <li><a href="#extensiones">Extensiones</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Galaxy Tab A 2016 · Android 5.1 · rooteada · Windows y Ubuntu</div>
+      <h1>Una tablet vieja convertida en el panel de control del escritorio</h1>
+      <p class="lede">El deck muestra la música, el micrófono y la cámara de las reuniones, el brillo, el volumen y atajos a las apps de trabajo. Todo se toca desde la tablet y pasa en la PC, con Windows o con Ubuntu. Esta guía explica cómo está armado, cómo cuida la batería, cómo instalarlo en los dos sistemas y qué hay que cambiar para usarlo en una Mac o con otra tablet.</p>
+    </header>
+
+    <section id="como-funciona">
+      <h2>Cómo funciona</h2>
+      <p class="sub">Tres piezas: la pantalla vive en la tablet, el cerebro en la PC, y se hablan por Wi-Fi.</p>
+      <div class="flow">
+<pre class="mermaid">
+flowchart LR
+  subgraph T["Tablet (Android)"]
+    UI["Pantalla del deck<br/>localhost:8080 (busybox httpd)"]
+    CH["Límite de carga 40–80 %<br/>(script en la tablet)"]
+  end
+  subgraph P["PC (Windows o Ubuntu)"]
+    S["Servidor del deck<br/>Node · puerto 8777"]
+    H["Helper del sistema<br/>audio, brillo, ventanas, teclas"]
+    M["Helper multimedia<br/>Spotify, Bluetooth"]
+    E["Extensión de Chrome<br/>ir a la pestaña abierta"]
+  end
+  SP["API web de Spotify<br/>biblioteca, cola, dispositivos"]
+  UI -- "ADB por Wi-Fi + adb reverse" --> S
+  S --> H
+  S --> M
+  S <--> E
+  S --> SP
+</pre>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h4>En la tablet</h4>
+          <ul>
+            <li>La interfaz se sirve desde la propia tablet en <code>http://localhost:8080</code>, así la dirección no cambia aunque cambie la IP de la PC.</li>
+            <li>Al encender, un script de Magisk activa ADB por Wi-Fi, levanta el servidor web y abre el deck en Chrome.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>En la PC</h4>
+          <ul>
+            <li>El servidor se conecta a la tablet por ADB (Wi-Fi, o cable si está enchufado) y crea un túnel (<code>adb reverse</code>): la tablet llega a la PC sin abrir el firewall.</li>
+            <li>Arranca solo con la sesión y sincroniza la interfaz cuando hay cambios.</li>
+            <li>Toda la API exige una clave que solo conocen la tablet y la extensión.</li>
+          </ul>
+        </div>
+      </div>
+      <p>Si la IP de la tablet cambia, la PC la busca en la red (puerto 5555). Si la IP de la PC cambia, la tablet prueba primero el túnel y después barre la red local.</p>
+      <p>Lo único que cambia entre sistemas son los dos <b>helpers</b>: en Windows son programas en C# (<code>helper/*.exe</code>), y en Ubuntu son scripts de Node (<code>helper/linux/*.js</code>) que usan las herramientas del sistema. Los dos hablan el mismo protocolo con el servidor, así que la tablet, la interfaz, ADB y la extensión son los mismos en los dos.</p>
+    </section>
+
+    <section id="que-hace">
+      <h2>Qué hace</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Zona</th><th>Contenido</th></tr></thead>
+        <tbody>
+          <tr><td>Barra superior</td><td>Hora y fecha (tocar abre el calendario del sistema), inicio (mostrar escritorio en Windows, actividades en Ubuntu), pomodoro editable, bloquear PC con confirmación, Wi-Fi, Bluetooth, mute, modo claro u oscuro, batería de la PC y de la tablet.</td></tr>
+          <tr><td>Música</td><td>Spotify de la PC: tapa, tema, artista y disco con desplazamiento si no entra, barra de avance que se puede arrastrar, shuffle, anterior, play, siguiente, repeat, "Reproduciendo en …" cuando suena en otro dispositivo, dispositivos, letra sincronizada, cola, biblioteca y "+" de Canciones que te gustan.</td></tr>
+          <tr><td>PC</td><td>Micrófono silenciado en todas las apps, cámara de la reunión activa (Meet, Zoom o Teams), brillo y volumen con − / % / + y slider fino.</td></tr>
+          <tr><td>Atajos</td><td>Panel Tucán, Sprint Tracker, Gmail, Calendar (con el día), WhatsApp, VS Code, captura completa, recorte, portapapeles (Archivos en Ubuntu), grabar pantalla, administrador de tareas y configuración. Las apps y pestañas que ya están abiertas se traen al frente en lugar de abrirse de nuevo.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="gestos">
+      <h2>Gestos de la tarjeta de música</h2>
+      <p class="sub">Mismo lenguaje que la app móvil de Spotify.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Dónde</th><th>Gesto</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Tapa o info del tema</td><td>Deslizar a la izquierda / derecha</td><td>Siguiente / tema anterior</td></tr>
+          <tr><td>Tapa o info del tema</td><td>Deslizar hacia arriba</td><td>Letra a tarjeta completa</td></tr>
+          <tr><td>Tapa o info del tema</td><td>Deslizar hacia abajo</td><td>Biblioteca</td></tr>
+          <tr><td>Tapa</td><td>Tocar</td><td>Trae Spotify al frente en la PC</td></tr>
+          <tr><td>Línea comprimida</td><td>Tocar o deslizar hacia arriba</td><td>Vuelve al tema</td></tr>
+          <tr><td>Línea comprimida</td><td>Deslizar a los costados</td><td>Siguiente / anterior</td></tr>
+          <tr><td>Letra, cola o biblioteca</td><td>Deslizar hacia abajo estando arriba de todo</td><td>Cierra y vuelve al tema</td></tr>
+          <tr><td>Tema de una playlist</td><td>Tocar / deslizar a la derecha</td><td>Lo reproduce dentro de la playlist / lo agrega a la cola</td></tr>
+          <tr><td>Portada en la biblioteca</td><td>Pulsación larga</td><td>Fijar o desfijar arriba</td></tr>
+          <tr><td>Tema de la cola</td><td>Tocar</td><td>Salta hasta ese tema</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="bateria">
+      <h2>Batería de la tablet</h2>
+      <p class="sub">Una tablet enchufada todo el día se gasta por calor y por estar siempre al 100 %, y las descargas a 0 % son lo peor. El deck ataca las tres cosas.</p>
+
+      <div class="batt" aria-label="La carga se mantiene entre 40 y 80 por ciento">
+        <div class="bar"><div class="band"></div><span class="lbl" style="left:calc(40% + 8px)">rango de trabajo</span></div>
+        <div class="scale"><span style="left:0%">0</span><span style="left:20%">20</span><span style="left:40%">40 · vuelve a cargar</span><span style="left:80%">80 · corta</span><span style="left:100%">100</span></div>
+      </div>
+
+      <h3>Límite de carga 40–80 %</h3>
+      <p>Un script en la tablet (<code>/data/adb/service.d/deck-charge.sh</code>) lee la carga cada minuto. Al llegar a 80 % escribe <code>1</code> en <code>batt_slate_mode</code>, un control propio de Samsung: la carga se corta y la tablet funciona directo del cargador. Al bajar a 40 % escribe <code>0</code> y vuelve a cargar.</p>
+      <ul>
+        <li>Corre en la tablet, no en la PC, así funciona aunque la PC esté apagada y la tablet nunca queda sin cargar.</li>
+        <li>Magisk lo arranca en cada reinicio. Requiere root.</li>
+        <li>En el deck, una hoja verde junto a la batería de la tablet indica "enchufada, carga en pausa".</li>
+      </ul>
+
+      <h3>Pantalla</h3>
+      <ul>
+        <li><b>Atenuada a los 5 minutos sin tocarla:</b> baja el brillo de Android al mínimo. El primer toque la despierta y no aprieta ningún botón.</li>
+        <li><b>Apagada con la PC bloqueada:</b> el deck detecta el bloqueo (<span class="kbd">Win</span>+<span class="kbd">L</span> en Windows, <span class="kbd">Super</span>+<span class="kbd">L</span> en Ubuntu) y apaga la pantalla de la tablet; al desbloquear, la prende.</li>
+        <li><b>PC suspendida o apagada:</b> después de 3 minutos sin PC, el deck deja de forzar la pantalla prendida y Android la apaga a los 2 minutos. Cuando la PC vuelve, la prende.</li>
+        <li>Es una pantalla LCD: las imágenes fijas no la "queman" como a un AMOLED.</li>
+      </ul>
+      <div class="note"><b>Cargador de pared.</b> El USB de la PC no alcanza para cargar esta tablet mientras se usa; se descarga igual. Con ADB por Wi-Fi el cable no hace falta, así que va al cargador de pared y el límite la mantiene en 40–80 %.</div>
+    </section>
+
+    <section id="tablet">
+      <h2>Preparar la tablet</h2>
+      <p class="sub">Se hace una sola vez, sirve igual para Windows y para Ubuntu. Si la tablet ya funcionaba con otra PC, saltear este paso: solo hay que autorizar la PC nueva (ver el paso de ADB de cada sistema).</p>
+      <ol class="steps">
+        <li>Activar <b>Opciones de desarrollador</b> (tocar 7 veces "Número de compilación") y <b>Depuración USB</b>.</li>
+        <li>Rootear con Magisk (esta tablet ya lo está). Sin root no funcionan el límite de carga ni el servidor web de la tablet; ver <a href="#otra-tablet">otra tablet</a>.</li>
+        <li>Instalar Chrome si no está.</li>
+        <li>Opcional: desactivar bloatware con <code>pm disable</code> (como root) para liberar RAM; se revierte con <code>pm enable</code>.</li>
+      </ol>
+      <p>El resto lo hace el deck la primera vez que se conecta: copia la interfaz y deja instalados los scripts de arranque y de carga en <code>/data/adb/service.d/</code>. Después de esa primera vez hay que reiniciar la tablet una vez para que pase a ADB por Wi-Fi.</p>
+    </section>
+
+    <section id="windows">
+      <h2>Instalación en Windows</h2>
+      <p class="sub">Todo vive en una carpeta, por ejemplo <code>C:\Users\&lt;usuario&gt;\tablet-deck</code>. Lo que se instala de afuera es Git, Node y las platform-tools de Google.</p>
+
+      <h3>1. Bajar el proyecto</h3>
+      <pre><code><span class="c"># En PowerShell</span>
+winget install Git.Git OpenJS.NodeJS.LTS
+git clone https://github.com/lorenzoperrotta/tablet-deck.git $HOME\tablet-deck
+cd $HOME\tablet-deck</code></pre>
+      <p>El repo es privado: Git abre una ventana para iniciar sesión en GitHub con la cuenta personal.</p>
+
+      <h3>2. ADB</h3>
+      <p>Bajar <a href="https://developer.android.com/tools/releases/platform-tools">platform-tools para Windows</a> y descomprimirlo de forma que quede <code>tablet-deck\platform-tools\adb.exe</code>. No va al repo porque son binarios de Google.</p>
+
+      <h3>3. Helpers</h3>
+      <p>Los tres <code>.exe</code> de <code>helper\</code> ya vienen compilados en el repo. Solo hace falta recompilarlos si se cambia el código C#, con el compilador que trae Windows:</p>
+      <pre><code>$fw="C:\Windows\Microsoft.NET\Framework64\v4.0.30319"; $wm="C:\Windows\System32\WinMetadata"
+&amp; "$fw\csc.exe" /optimize /r:"$fw\System.Management.dll" /out:helper\deckhelper.exe helper\deckhelper.cs
+&amp; "$fw\csc.exe" /optimize /r:"$wm\Windows.Media.winmd" /r:"$wm\Windows.Foundation.winmd" `
+   /r:"$wm\Windows.Storage.winmd" /r:"$wm\Windows.Devices.winmd" /r:System.Runtime.dll `
+   /out:helper\mediahelper.exe helper\mediahelper.cs
+&amp; "$fw\csc.exe" /target:winexe /optimize /win32icon:helper\deck.ico /r:System.Windows.Forms.dll `
+   /r:System.Drawing.dll /r:System.Management.dll /out:helper\decktray.exe helper\decktray.cs</code></pre>
+
+      <h3>4. Arrancar y autorizar la PC</h3>
+      <ol class="steps">
+        <li>Ejecutar <code>iniciar-deck.vbs</code>. Aparece el ícono del deck en la bandeja, y el log queda en <code>deck.log</code>. La primera vez el servidor crea la clave (<code>token.txt</code>) y busca la tablet.</li>
+        <li>En la tablet aparece "¿Permitir depuración USB?": marcar <b>Permitir siempre desde esta computadora</b> y aceptar. Si la tablet es nueva, conectarla por cable para este paso y después reiniciarla una vez.</li>
+        <li>Para que arranque con Windows: un acceso directo a <code>iniciar-deck.vbs</code> en la carpeta Inicio (<kbd>Win</kbd>+<kbd>R</kbd> › <code>shell:startup</code>).</li>
+        <li>Para pararlo: "Salir" en el ícono de la bandeja, o <code>detener-deck.cmd</code>.</li>
+      </ol>
+
+      <h3>5. Extensión de Chrome y pantalla completa</h3>
+      <ol class="steps">
+        <li><code>chrome://extensions</code> › Modo de desarrollador › Cargar descomprimida › carpeta <code>chrome-ext</code>. Hacerlo después del primer arranque, que genera <code>chrome-ext\token.js</code>.</li>
+        <li>En la tablet: abrir el deck en Chrome y "Agregar a la pantalla principal" para usarlo a pantalla completa.</li>
+      </ol>
+
+      <h3>Atajos y apps</h3>
+      <p>Se editan en <code>config.json</code>. Cada atajo es una web (con <code>match</code> para reconocer la pestaña abierta), una app (<code>proc</code> + <code>target</code>, que la trae al frente si ya corre) o una combinación de teclas (<code>keys</code> con códigos virtuales de Windows: <code>91</code> = Win, <code>16</code> = Shift). Después de editar, reiniciar el deck desde el ícono de la bandeja.</p>
+    </section>
+
+    <section id="ubuntu">
+      <h2>Instalación en Ubuntu</h2>
+      <p class="sub">Probado para Ubuntu 24.04 LTS con GNOME. Un instalador deja todo listo, incluido el arranque automático. La guía detallada, con problemas comunes, está en <code>docs/instalacion-ubuntu.md</code>.</p>
+
+      <div class="note"><b>Una PC a la vez.</b> Si el deck sigue corriendo en Windows, pararlo antes ("Salir" en la bandeja). Si no, las dos PCs se pelean por la tablet.</div>
+
+      <h3>1. Bajar el proyecto</h3>
+      <pre><code>sudo apt install -y git
+git clone https://github.com/lorenzoperrotta/tablet-deck.git ~/tablet-deck
+cd ~/tablet-deck</code></pre>
+      <p>El repo es privado: <code>git clone</code> pide el usuario de GitHub y, como contraseña, un token personal (GitHub › Settings › Developer settings › Personal access tokens). Otra opción: <code>sudo apt install gh</code>, <code>gh auth login</code> y <code>gh repo clone lorenzoperrotta/tablet-deck ~/tablet-deck</code>.</p>
+
+      <h3>2. Instalar</h3>
+      <pre><code>./linux/install.sh      <span class="c"># pide la contraseña para sudo</span></code></pre>
+      <ul>
+        <li>Instala <code>adb</code>, <code>playerctl</code>, <code>wmctrl</code>, <code>xdotool</code>, <code>ydotool</code>, <code>brightnessctl</code>, <code>pulseaudio-utils</code> y Node 18 o más nuevo si falta.</li>
+        <li>Agrega el usuario a los grupos <code>input</code> (simular teclas en Wayland) y <code>video</code> (brillo).</li>
+        <li>Crea los servicios de usuario de systemd <code>tablet-deck</code> y <code>ydotoold</code>, que arrancan con la sesión y se vuelven a levantar si se caen.</li>
+      </ul>
+
+      <h3>3. Cerrar sesión y volver a entrar</h3>
+      <p>Así toman efecto los grupos. Al entrar, el deck ya está corriendo. Para comprobarlo:</p>
+      <pre><code>./linux/deck.sh status
+./linux/deck.sh log     <span class="c"># tiene que decir "Deck escuchando en :8777"</span></code></pre>
+
+      <h3>4. Autorizar la PC en la tablet</h3>
+      <ol class="steps">
+        <li>Cada PC tiene su propia clave de ADB. Con el deck corriendo, la PC encuentra la tablet en la red (o forzarlo con <code>adb connect &lt;ip-de-la-tablet&gt;:5555</code>).</li>
+        <li>En la tablet: <b>Permitir siempre desde esta computadora</b> › Aceptar. El log pasa a decir <code>tablet conectada (Wi-Fi)</code> y <code>tablet sincronizada</code>.</li>
+        <li>Si la tablet es nueva: conectarla por USB para este paso y reiniciarla una vez.</li>
+      </ol>
+      <p>Para no tener que autorizar de nuevo se pueden copiar <code>adbkey</code> y <code>adbkey.pub</code> de <code>C:\Users\&lt;usuario&gt;\.android\</code> a <code>~/.android/</code>. Esa clave da control root sobre la tablet: no subirla a ningún lado.</p>
+
+      <h3>5. Extensión de Chrome y Spotify</h3>
+      <ol class="steps">
+        <li>En Google Chrome: <code>chrome://extensions</code> › Modo de desarrollador › Cargar descomprimida › <code>~/tablet-deck/chrome-ext</code>.</li>
+        <li>Spotify para Linux: <code>sudo snap install spotify</code>. Para la biblioteca y "Me gusta", copiar <code>spotify.json</code> de la PC de Windows (o crearlo, ver <a href="#spotify">Conectar Spotify</a>) y <code>./linux/deck.sh restart</code>.</li>
+      </ol>
+
+      <h3>Qué usa en Ubuntu</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Función</th><th>En Windows</th><th>En Ubuntu</th></tr></thead>
+        <tbody>
+          <tr><td>Spotify (tema, tapa, avance, controles)</td><td>Sesión multimedia de Windows</td><td>MPRIS con <code>playerctl</code>; la tapa viene como URL en <code>mpris:artUrl</code></td></tr>
+          <tr><td>Volumen y mute</td><td>Core Audio</td><td><code>wpctl</code> (PipeWire)</td></tr>
+          <tr><td>Micrófono en todas las apps</td><td>Core Audio</td><td><code>wpctl</code> para el predeterminado y <code>pactl set-source-mute</code> para el resto</td></tr>
+          <tr><td>Reunión y cámara</td><td>Registro de privacidad</td><td>Procesos con <code>/dev/video*</code> abierto y <code>pactl list source-outputs</code>; Meet por la extensión</td></tr>
+          <tr><td>Brillo</td><td>WMI</td><td><code>brightnessctl</code> (pantallas con backlight)</td></tr>
+          <tr><td>Batería de la PC</td><td>API de Windows</td><td><code>/sys/class/power_supply</code></td></tr>
+          <tr><td>Wi-Fi y Bluetooth</td><td>netsh y radios</td><td><code>nmcli</code>; <code>bluetoothctl</code></td></tr>
+          <tr><td>Modo claro / oscuro</td><td>Registro</td><td><code>gsettings</code>: <code>color-scheme</code> y el tema Yaru</td></tr>
+          <tr><td>Bloquear y detectar bloqueo</td><td>LockWorkStation</td><td>D-Bus de GNOME (<code>org.gnome.ScreenSaver</code>), con <code>loginctl</code> de respaldo</td></tr>
+          <tr><td>Capturas y grabar</td><td>Atajos de Windows</td><td>Atajos de GNOME: <span class="kbd">Shift</span>+<span class="kbd">Impr</span>, <span class="kbd">Impr</span>, <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">Shift</span>+<span class="kbd">R</span></td></tr>
+          <tr><td>Tareas, configuración</td><td>Apps de Windows</td><td><code>gnome-system-monitor</code>, <code>gnome-control-center</code></td></tr>
+          <tr><td>Simular teclas</td><td><code>keybd_event</code></td><td><code>ydotool</code> (Wayland) o <code>xdotool</code> (Xorg)</td></tr>
+          <tr><td>Traer una app al frente</td><td>Ventanas de Windows</td><td>Xorg: <code>wmctrl</code>. Wayland: limitado (ver abajo)</td></tr>
+          <tr><td>Arranque automático</td><td>Ícono en la bandeja</td><td>Servicio de usuario de systemd</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>Wayland o Xorg.</b> Ubuntu usa Wayland por defecto, y Wayland no deja que un programa traiga ventanas de otra app al frente. En Wayland, los atajos de apps las abren (VS Code y Spotify se traen al frente solos), las pestañas de Chrome igual se enfocan por la extensión, y el botón de cámara funciona solo con Meet. Con la sesión <b>Ubuntu sobre Xorg</b> (engranaje en la pantalla de inicio de sesión) todo funciona igual que en Windows.</div>
+      <p>Los atajos de Ubuntu están en <code>config.linux.json</code>: WhatsApp abre WhatsApp Web, y en lugar de Portapapeles (GNOME no tiene historial) hay un botón Archivos. Las teclas se escriben por nombre, por ejemplo <code>"keys": ["ctrl", "alt", "t"]</code>.</p>
+      <pre><code>./linux/deck.sh start | stop | restart | status | log
+git pull &amp;&amp; ./linux/deck.sh restart        <span class="c"># actualizar</span></code></pre>
+    </section>
+
+    <section id="spotify">
+      <h2>Conectar Spotify</h2>
+      <p class="sub">Tema, tapa, avance, play, shuffle y repeat salen del sistema (la sesión multimedia en Windows, MPRIS en Ubuntu) y no necesitan nada. La biblioteca, la cola, los dispositivos y "Me gusta" usan la API web.</p>
+      <ol class="steps">
+        <li>En developer.spotify.com/dashboard crear una app, con Redirect URI <code>http://127.0.0.1:8777/spotify/callback</code> y la casilla "Web API".</li>
+        <li>Guardar el Client ID en <code>spotify.json</code> como <code>{ "clientId": "…" }</code> (hay una plantilla en <code>spotify.example.json</code>). No va al repo.</li>
+        <li>Tocar el "+" o la biblioteca en el deck: se abre el login en la PC; aceptar los permisos.</li>
+      </ol>
+      <div class="note"><b>Cupo de consultas.</b> Las apps nuevas tienen un límite bajo. Si se agota, Spotify bloquea esa consulta hasta 24 h. El deck consulta lo mínimo ("Me gusta" una vez por tema, "qué suena" cada 15 s, la biblioteca una vez y guardada), recuerda las esperas aunque se reinicie y avisa en la tablet hasta qué hora.</div>
+    </section>
+
+    <section id="macos">
+      <h2>Llevarlo a macOS</h2>
+      <p class="sub">No está implementado. Igual que en Ubuntu, la tablet y el servidor no cambian; habría que escribir <code>helper/macos/*.js</code> con el mismo protocolo, usando AppleScript y utilidades del sistema.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Función</th><th>En macOS</th></tr></thead>
+        <tbody>
+          <tr><td>Spotify</td><td>AppleScript: <code>tell application "Spotify" to name of current track</code>, <code>player position</code>, <code>artwork url of current track</code>, <code>next track</code></td></tr>
+          <tr><td>Volumen y mute</td><td><code>osascript -e "set volume output volume 40"</code>, <code>output muted</code></td></tr>
+          <tr><td>Micrófono</td><td><code>osascript -e "set volume input volume 0"</code> (y restaurar el valor anterior)</td></tr>
+          <tr><td>Brillo</td><td>Utilidad <code>brightness</code> (Homebrew); monitores externos con <code>m1ddc</code> o <code>ddcctl</code></td></tr>
+          <tr><td>Batería</td><td><code>pmset -g batt</code></td></tr>
+          <tr><td>Wi-Fi y Bluetooth</td><td><code>networksetup -getairportnetwork en0</code>; <code>blueutil --power toggle</code></td></tr>
+          <tr><td>Modo oscuro</td><td><code>osascript -e 'tell app "System Events" to tell appearance preferences to set dark mode to not dark mode'</code></td></tr>
+          <tr><td>Bloquear</td><td><span class="kbd">Ctrl</span>+<span class="kbd">Cmd</span>+<span class="kbd">Q</span> vía System Events, o <code>pmset displaysleepnow</code></td></tr>
+          <tr><td>Traer app al frente y atajos</td><td><code>osascript -e 'tell application "Slack" to activate'</code>; teclas con System Events (pide permiso de Accesibilidad una vez)</td></tr>
+          <tr><td>Arranque automático</td><td>LaunchAgent en <code>~/Library/LaunchAgents</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>ADB: <code>brew install android-platform-tools</code>. La extensión de Chrome funciona igual.</p>
+    </section>
+
+    <section id="otra-tablet">
+      <h2>Usar otra tablet</h2>
+      <p class="sub">El deck es una página web: cualquier tablet con un navegador moderno puede mostrarlo. Lo que cambia es cómo se conecta y qué tanto se puede controlar la tablet.</p>
+      <div class="grid2">
+        <div class="panel">
+          <h4>Android 11 o más nuevo, sin root</h4>
+          <ul>
+            <li><b>ADB por Wi-Fi nativo:</b> "Depuración inalámbrica" en Opciones de desarrollador; se vincula una vez con <code>adb pair</code>.</li>
+            <li><b>Sin servidor web en la tablet:</b> la PC sirve la interfaz y la tablet la abre en <code>http://localhost:8777</code> por el túnel <code>adb reverse</code>; sigue siendo "localhost", así funcionan la pantalla siempre prendida y la pantalla completa.</li>
+            <li><b>Spotify:</b> la app actual se instala normal desde Play Store.</li>
+            <li><b>Batería:</b> sin root no hay <code>batt_slate_mode</code>. Usar la opción del fabricante: Samsung "Proteger batería" (corta en 85 %), Pixel "Carga adaptable" o "Limitar a 80 %", Lenovo "Modo conservación".</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Android con root (como esta)</h4>
+          <ul>
+            <li>Todo igual que hoy: servidor en la tablet, scripts de Magisk y límite de carga propio.</li>
+            <li>El control de carga cambia por fabricante. Samsung: <code>batt_slate_mode</code> o <code>store_mode</code>. Otros: el módulo de Magisk "Advanced Charging Controller" detecta el control correcto.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>iPad</h4>
+          <ul>
+            <li>Sin ADB: el iPad abre la IP de la PC por la red (<code>http://&lt;ip-pc&gt;:8777</code>). Hay que permitir el puerto en el firewall de la PC y servir la interfaz desde el servidor.</li>
+            <li>Fuera de "localhost" Safari no da pantalla siempre prendida: usar Acceso guiado o poner el bloqueo automático en "Nunca".</li>
+            <li>Batería: "Carga optimizada", y "Límite del 80 %" en los iPad que lo tienen.</li>
+            <li>Agregar a la pantalla de inicio para verlo a pantalla completa.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Qué se ajusta en el deck</h4>
+          <ul>
+            <li>La grilla está pensada para 7" horizontal; en 10" entra igual y sobra espacio para más atajos (<code>"slots"</code> en <code>config.json</code>).</li>
+            <li>Sin ADB no hay apagado de pantalla con la PC bloqueada ni atenuado del brillo real; queda el atenuado visual.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="mantenimiento">
+      <h2>Archivos y problemas comunes</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Archivo</th><th>Para qué</th></tr></thead>
+        <tbody>
+          <tr><td><code>server.js</code></td><td>Servidor: API, sincronización con la tablet, Spotify, batería. Detecta si corre en Windows o en Linux.</td></tr>
+          <tr><td><code>public/index.html</code></td><td>La interfaz que se copia a la tablet.</td></tr>
+          <tr><td><code>helper/*.cs</code>, <code>helper/*.exe</code></td><td>Helpers de Windows (audio, brillo, ventanas, multimedia) y el ícono de la bandeja.</td></tr>
+          <tr><td><code>helper/linux/*.js</code></td><td>Helpers de Ubuntu, con el mismo protocolo.</td></tr>
+          <tr><td><code>config.json</code> / <code>config.linux.json</code></td><td>Atajos, colores e íconos de cada sistema.</td></tr>
+          <tr><td><code>linux/</code></td><td>Instalador, servicios de systemd y <code>deck.sh</code> para manejarlo.</td></tr>
+          <tr><td><code>token.txt</code></td><td>Clave entre PC, tablet y extensión. Se genera sola; no va al repo ni se comparte.</td></tr>
+          <tr><td><code>spotify*.json</code></td><td>App de Spotify, sesión, biblioteca guardada, fijados y esperas por cupo. No van al repo.</td></tr>
+          <tr><td><code>deck.log</code> / <code>journalctl</code></td><td>Registro: conexiones, acciones y avisos de Spotify. En Ubuntu: <code>./linux/deck.sh log</code>.</td></tr>
+          <tr><td><code>iniciar-deck.vbs</code> / <code>detener-deck.cmd</code></td><td>Prender y apagar el servidor en Windows.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Síntoma</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td>"Buscando PC…"</td><td>Ver que la PC esté prendida, en el mismo Wi-Fi y con el deck corriendo. Windows: <code>deck.log</code> e <code>iniciar-deck.vbs</code>. Ubuntu: <code>./linux/deck.sh status</code> y <code>start</code>.</td></tr>
+          <tr><td>La PC no encuentra la tablet</td><td><code>adb devices</code>: si dice <code>unauthorized</code>, aceptar el cartel en la tablet; si no aparece, <code>adb connect &lt;ip&gt;:5555</code>.</td></tr>
+          <tr><td>"Spotify limitó las consultas hasta las …"</td><td>Se agotó el cupo de la app; se libera solo a esa hora.</td></tr>
+          <tr><td>Hace falta ADB por cable</td><td>Crear un archivo <code>deck-usb</code> en la memoria interna de la tablet y reiniciarla.</td></tr>
+          <tr><td>La interfaz no se actualizó</td><td>Recargar el deck; el servidor copia los cambios en unos 5 segundos.</td></tr>
+          <tr><td>Ubuntu: los botones de teclas no hacen nada</td><td><code>systemctl --user status ydotoold</code> y que <code>id</code> muestre el grupo <code>input</code> (hay que cerrar sesión después de instalar).</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="limites">
+      <h2>Límites conocidos</h2>
+      <ul>
+        <li><b>Spotify, cola:</b> la API no permite quitar ni reordenar temas; tocar uno salta hasta él pasando los anteriores.</li>
+        <li><b>Spotify, playlists propias de Spotify:</b> "This Is…", "Radio…" y las editoriales no se le muestran a apps nuevas desde fines de 2024.</li>
+        <li><b>Spotify, letras:</b> no están en la API; vienen de LRCLIB y algunos temas no aparecen.</li>
+        <li><b>Segundo monitor en Windows 11:</b> la barra de tareas extendida no toma el cambio de modo claro u oscuro hasta reiniciar el Explorador.</li>
+        <li><b>Grabar pantalla en Windows</b> (<span class="kbd">Win</span>+<span class="kbd">Alt</span>+<span class="kbd">R</span>) graba la ventana activa, no el escritorio.</li>
+        <li><b>Cámara:</b> usa el atajo de cada app; en Meet, la pestaña de la reunión tiene que existir en Chrome. En Ubuntu con Wayland, solo Meet.</li>
+        <li><b>Ubuntu con Wayland:</b> no se puede traer al frente una ventana ya abierta de otra app; ver <a href="#ubuntu">Instalación en Ubuntu</a>.</li>
+        <li><b>Brillo en Ubuntu:</b> solo pantallas con backlight; los monitores externos (DDC) no están soportados todavía.</li>
+      </ul>
+    </section>
+
+    <section id="extensiones">
+      <h2>Extensiones</h2>
+      <p class="sub">Ideas evaluadas para llevar el deck más allá del escritorio. Están documentadas para retomarlas, pero todavía no están implementadas.</p>
+
+      <h3>Modo Casa</h3>
+      <div class="note"><b>En pausa.</b> El objetivo es que funcione sin la PC prendida, y para eso hace falta un servidor siempre encendido que hoy no existe. Ver <a href="#casa-servidor">qué falta para retomarlo</a>.</div>
+      <p>La idea es un panel de casa al estilo de Apple Home. La tarjeta de música muestra lo que suena en el Echo Dot. La zona PC y los atajos se reemplazan por los dispositivos smart conectados a Alexa y algunas rutinas ("Buenas noches", "Llegué").</p>
+      <div class="grid2">
+        <div class="panel">
+          <h4>Música en el Echo Dot</h4>
+          <ul>
+            <li>Casi todo ya existe. La API web de Spotify informa qué suena en <b>la cuenta</b>, en cualquier dispositivo. Si a Alexa se le pide música en Spotify, o se la manda desde el celular con Spotify Connect, <code>GET /me/player</code> devuelve el tema, la tapa, el avance y el dispositivo "Echo Dot".</li>
+            <li>Hay que cambiar la fuente de datos. Sin PC no existe la sesión multimedia del sistema, así que tema, tapa y avance salen de la API, con el avance calculado en la tablet entre consulta y consulta.</li>
+            <li>Play, siguiente, volumen y cambiar de dispositivo funcionan sobre el Echo. Requieren Premium.</li>
+            <li>Al consultar más seguido se gasta antes el cupo de la API. Conviene consultar seguido solo mientras hay algo sonando.</li>
+            <li>Límites: solo se ve la propia cuenta de Spotify, no lo que pongan otras personas de la casa con sus cuentas. Tampoco se ve lo que suene en Amazon Music o en la radio de Alexa.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Dispositivos de Alexa</h4>
+          <ul>
+            <li>Amazon no ofrece una API oficial para que una app propia liste y controle los dispositivos de una cuenta de Alexa.</li>
+            <li><b><code>alexa-remote2</code></b> es una librería Node no oficial que entra al servidor actual. Se conecta como la app de Alexa, con la cookie de la sesión. Lista los dispositivos, los prende y apaga, dispara rutinas y además ve qué suena en el Echo, incluido Amazon Music. Es frágil: se rompe cuando Amazon cambia algo y la sesión hay que renovarla cada tanto.</li>
+            <li><b>Home Assistant</b> es el camino estable. Se conecta directo a cada marca (Tuya / Smart Life, TP-Link, Hue…) sin pasar por Alexa y tiene API REST y WebSocket con estado en tiempo real. Alexa sigue controlando todo en paralelo. Implica una pieza más para instalar y mantener.</li>
+            <li>Plan sugerido: probar con <code>alexa-remote2</code> y pasar a Home Assistant si resulta inestable.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Alternativa: Google Home</h3>
+      <p>A diferencia de Amazon, Google tiene una API oficial para los dispositivos de la casa. A cambio, impone otra arquitectura.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Opción</th><th>Qué es</th><th>¿Sirve para el deck?</th></tr></thead>
+        <tbody>
+          <tr><td>Google Home APIs</td><td>SDK oficial para controlar los dispositivos vinculados a Google Home (luces, enchufes, termostatos de cualquier marca compatible), con estado en tiempo real y automatizaciones.</td><td>Solo desde una <b>app nativa de Android o iOS</b>. No hay API web que pueda llamar <code>server.js</code> ni la página del deck. Pide un Android moderno, así que la SM-T280 queda afuera.</td></tr>
+          <tr><td>Smart Device Management (SDM)</td><td>API REST oficial, que sí podría usar el servidor.</td><td>Solo para dispositivos <b>Nest</b> (termostatos, cámaras, timbres). Las luces y enchufes de otras marcas no aparecen. Requiere un registro pago único en Device Access.</td></tr>
+          <tr><td>Librerías no oficiales</td><td>Hay algunas, como <code>glocaltokens</code>, pero apuntan a los parlantes Nest.</td><td>No hay un equivalente maduro a <code>alexa-remote2</code> para controlar dispositivos.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="grid2">
+        <div class="panel">
+          <h4>A favor</h4>
+          <ul>
+            <li>Es oficial: no se rompe cuando Google cambia algo y no depende de una cookie que equivale a la cuenta. El riesgo de seguridad es menor que con <code>alexa-remote2</code>.</li>
+            <li>Cierra el "solo con la tablet": en una tablet Android más nueva, una app nativa puede mostrar el deck (por ejemplo, la interfaz actual en un WebView) y hablar directo con Google Home, <b>sin servidor</b>.</li>
+            <li>Los parlantes Nest son dispositivos Spotify Connect, así que la tarjeta de música funciona igual que con el Echo Dot.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>En contra</h4>
+          <ul>
+            <li>Hay que escribir y mantener una app Android nativa en lugar de ampliar el servidor Node.</li>
+            <li>Los dispositivos tienen que estar vinculados también a Google Home. La mayoría de las marcas (Tuya / Smart Life, TP-Link, Hue) admiten Alexa y Google a la vez.</li>
+            <li>Los controles de la PC siguen necesitando el servidor en la PC cuando está prendida.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note"><b>A confirmar antes de retomar.</b> La versión mínima de Android que piden las Home APIs, y si Google exige aprobar la app para uso personal o alcanza con cuentas de prueba.</div>
+
+      <h3 id="casa-servidor">Qué falta para retomarlo</h3>
+      <p>Hoy la PC hace de cerebro. Si está apagada, la tablet queda en "Buscando PC…". Para que el modo Casa funcione solo, el servidor tiene que vivir en algo que esté siempre prendido.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Dónde corre el servidor</th><th>¿Sirve?</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>La PC</td><td>No</td><td>Tiene que estar prendida. Sirve solo para un modo Casa que se active con la PC bloqueada.</td></tr>
+          <tr><td>Esta tablet (SM-T280)</td><td>No</td><td>Android 5.1 y 1,5 GB de RAM. Termux, que permitiría correr Node, pide Android 7 o más.</td></tr>
+          <tr><td>Una tablet Android más nueva</td><td>Posible</td><td>Con Termux corre Node y <code>alexa-remote2</code> en la misma tablet, sin otro equipo. Hay que evitar que Android la mate en segundo plano y cuidar la carga con la opción del fabricante.</td></tr>
+          <tr><td>Una tablet Android más nueva, con app nativa y Google Home</td><td>Posible</td><td>No hace falta servidor para la casa: la app habla directo con las Home APIs. Es la opción más cercana a "solo con la tablet", a cambio de mantener una app nativa.</td></tr>
+          <tr><td>Raspberry Pi o mini PC</td><td>Sí</td><td>Es lo más estable, consume poco y también puede correr Home Assistant. Ahora que el servidor corre en Linux, una Raspberry Pi con Raspberry Pi OS es el candidato natural. Esta tablet queda como pantalla.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Seguridad</h3>
+      <p class="sub">Pasar de controlar la propia PC a controlar la casa cambia lo que está en juego: entran la cuenta de Amazon, dispositivos con efectos físicos y una pantalla que puede tocar cualquiera que pase.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Riesgo</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td>La sesión de Amazon equivale a la cuenta</td><td>La cookie que usa <code>alexa-remote2</code> da el mismo acceso que la app de Alexa logueada. Guardarla solo en el servidor, fuera de carpetas sincronizadas (OneDrive, Drive) y del repo, y sin escribirla nunca en el log. Desactivar las compras por voz en la app de Alexa. Si se filtra, cerrar sesión en todos los dispositivos desde la cuenta de Amazon.</td></tr>
+          <tr><td>Cualquiera en la casa puede tocar la tablet</td><td>Mostrar solo una lista explícita de dispositivos (<code>config.json</code>), no todo lo que tenga Alexa. Nada de cerraduras, portones, alarmas ni cámaras, o en todo caso detrás de un PIN pedido en la tablet. Ojo con los enchufes de estufas, planchas o calefactores.</td></tr>
+          <tr><td>La tablet es el eslabón más débil</td><td>Android 5.1 rooteado lleva años sin parches y tiene un Chrome viejo. No guardar credenciales de Amazon, Spotify ni Home Assistant en la tablet: que solo hable con el servidor del deck usando su clave. No usar ese Chrome para navegar.</td></tr>
+          <tr><td>ADB por Wi-Fi con root</td><td>El puerto 5555 queda abierto en la red. Lo protege la autorización de la clave de la PC, y un equipo autorizado tiene control root de la tablet. Revocar las autorizaciones de PCs que ya no se usan (Opciones de desarrollador) y, en un modo Casa sin PC, apagar ADB por Wi-Fi.</td></tr>
+          <tr><td>Tráfico sin cifrar en la red local</td><td>Si la tablet le habla al servidor por IP (sin el túnel de ADB), la API va por HTTP y la clave de <code>token.txt</code> viaja en claro. Es aceptable en un Wi-Fi propio con WPA2/WPA3, no en redes compartidas. Usar la red de invitados para las visitas y, si el router lo permite, una red aparte para los dispositivos smart. Si la clave se filtra, regenerar <code>token.txt</code>.</td></tr>
+          <tr><td>Exposición a internet</td><td>No abrir puertos en el router para el deck ni para Home Assistant. Para controlar la casa desde afuera, usar una VPN como Tailscale.</td></tr>
+          <tr><td>Librerías no oficiales</td><td><code>alexa-remote2</code> maneja la sesión de Amazon. Fijar una versión exacta, actualizarla a conciencia mirando qué cambió y no sumar plugins de terceros sin revisarlos.</td></tr>
+          <tr><td>Home Assistant</td><td>Usar un token de larga duración de un usuario <b>no administrador</b>, con acceso solo a lo que muestra el deck. Mantenerlo actualizado.</td></tr>
+          <tr><td>Spotify</td><td>Pedir solo los permisos que se usan. Guardar la sesión (<code>spotify*.json</code>) junto con el resto de los secretos del servidor y nunca en la tablet.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <footer>Tablet Deck · Galaxy Tab A 2016 (SM-T280) + Windows 11 y Ubuntu 24.04 · diciembre de 2026</footer>
+  </main>
+</div>
+
+<!-- Diagrama: Mermaid desde un CDN. Sin conexión queda el texto del diagrama. -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>(function(){
+  if (typeof mermaid === 'undefined') return;
+  var PAL = {
+    light: { surface: '#f4efe4', text: '#42392e', line: '#8a7f6d', border: '#7a6c52' },
+    dark:  { surface: '#262b34', text: '#f2f3f5', line: '#a8adb8', border: '#9aa4b8' }
+  };
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var items = Array.prototype.map.call(document.querySelectorAll('pre.mermaid'), function (pre) {
+    var mount = document.createElement('div'); mount.className = 'mermaid-diagram';
+    return { pre: pre, mount: mount, src: pre.textContent || '' };
+  });
+  var seq = 0, lastKey = '';
+  function render() {
+    var theme = document.documentElement.getAttribute('data-theme');
+    var dark = theme === 'dark' || (!!(mq && mq.matches) && theme !== 'light');
+    var pal = dark ? PAL.dark : PAL.light;
+    var bg = getComputedStyle(document.body).backgroundColor;
+    var key = (dark ? 'd' : 'l') + bg;
+    if (key === lastKey) return;
+    lastKey = key;
+    mermaid.initialize({
+      startOnLoad: false, securityLevel: 'strict', theme: 'base',
+      flowchart: { useMaxWidth: false },
+      themeVariables: { background: bg, mainBkg: pal.surface, primaryColor: pal.surface, primaryTextColor: pal.text,
+        lineColor: pal.line, primaryBorderColor: pal.border, nodeBorder: pal.border, clusterBorder: pal.border,
+        edgeLabelBackground: bg, clusterBkg: 'rgba(127,127,127,0.07)', titleColor: pal.text, darkMode: dark,
+        fontSize: '16px', fontFamily: getComputedStyle(document.body).fontFamily },
+      themeCSS: '.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+    });
+    items.forEach(function (it) {
+      mermaid.render('deck-mermaid-' + seq++, it.src).then(function (r) {
+        it.mount.innerHTML = r.svg;
+        if (!it.mount.parentNode) it.pre.parentNode.insertBefore(it.mount, it.pre);
+        it.pre.style.display = 'none';
+      }, function () {});
+    });
+  }
+  render();
+  if (mq && mq.addEventListener) mq.addEventListener('change', render);
+})();</script>
+</body>
+</html>

@@ -4,6 +4,10 @@ Convierte una tablet Android en un panel de control para la PC, al estilo Stream
 
 Funciona en **Windows** y en **Linux** (Ubuntu 24.04 con GNOME).
 
+**Documentación:**
+- [docs/instalacion-ubuntu.md](docs/instalacion-ubuntu.md): instalación en Ubuntu paso a paso, con problemas comunes.
+- [docs/tablet-deck.html](docs/tablet-deck.html): guía completa del proyecto. Cubre cómo funciona, los gestos, la batería, la instalación en Windows y en Ubuntu, otras tablets y las ideas a futuro. Hay que bajarla y abrirla en el navegador, porque GitHub muestra el código y no la página.
+
 ## Cómo funciona
 
 ```
@@ -45,6 +49,8 @@ Cada PC tiene su propia clave de ADB. Si pasás la tablet a otra PC, hay que vol
 Los `.exe` de `helper/` ya vienen compilados. Para recompilar la bandeja, el comando está en la cabecera de `helper/decktray.cs`.
 
 ## Instalación en Linux (Ubuntu 24.04)
+
+El resumen está acá abajo. La guía completa, con la autorización de ADB, la extensión, Spotify y los problemas comunes, está en [docs/instalacion-ubuntu.md](docs/instalacion-ubuntu.md).
 
 ```bash
 git clone https://github.com/lorenzoperrotta/tablet-deck.git ~/tablet-deck
