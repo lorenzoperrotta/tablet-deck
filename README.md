@@ -4,6 +4,24 @@ Convierte una tablet Android en un panel de control para la PC, al estilo Stream
 
 Funciona en **Windows** y en **Linux** (Ubuntu 24.04 con GNOME).
 
+![Pantalla principal del deck: música, micrófono y cámara, brillo y volumen, y atajos](docs/img/deck-main.png)
+
+| Letra sincronizada | Cola | Biblioteca |
+|---|---|---|
+| ![Letra del tema a tarjeta completa](docs/img/deck-lyrics.png) | ![Cola de reproducción](docs/img/deck-queue.png) | ![Biblioteca de Spotify](docs/img/deck-library.png) |
+
+<sub>Las capturas salen del modo demo, con canciones y artistas inventados.</sub>
+
+## Probarlo sin tablet
+
+El modo demo muestra la interfaz real en el navegador, con datos de ejemplo. Los botones responden, pero no controlan nada:
+
+```bash
+node tools/demo.js
+```
+
+Abrí http://localhost:8799 en una ventana de unos 1280×800. Con `?view=lyrics`, `?view=queue` o `?view=library` se abre directamente esa vista.
+
 **Documentación:**
 - [docs/instalacion-ubuntu.md](docs/instalacion-ubuntu.md): instalación en Ubuntu paso a paso, con problemas comunes.
 - [docs/tablet-deck.html](docs/tablet-deck.html): guía completa del proyecto. Cubre cómo funciona, los gestos, la batería, la instalación en Windows y en Ubuntu, otras tablets y las ideas a futuro. Hay que bajarla y abrirla en el navegador, porque GitHub muestra el código y no la página.
