@@ -1,0 +1,4 @@
+# Los scripts de Linux tienen que tener finales de línea LF aunque se editen desde Windows
+*.sh text eol=lf
+*.service text eol=lf
+helper/linux/*.js text eol=lf
