@@ -168,6 +168,27 @@ while true; do
 done
 `;
 
+// Red de seguridad del atenuado: corre EN LA TABLET mientras está atenuada y, con el primer toque en la
+// pantalla táctil, vuelve al brillo anterior. Así no queda oscura si se corta ADB o la PC se apaga
+// estando atenuada (el restaurado normal lo hace la PC por ADB y necesita la conexión).
+const UNDIM_SCRIPT = `#!/system/bin/sh
+# Tablet deck: vuelve al brillo anterior ($1) con el primer toque, aunque no haya conexión con la PC.
+B=\${1:-52}
+P=/data/local/tmp/deck-undim.pid
+[ -f $P ] && kill $(cat $P) 2>/dev/null
+echo $$ > $P
+T=""
+for d in /dev/input/event*; do
+  if getevent -pl $d 2>/dev/null | ${BUSYBOX} grep -q ABS_MT_POSITION_X; then T=$d; break; fi
+done
+if [ -n "$T" ]; then
+  getevent -qc 1 $T >/dev/null 2>&1
+  V=$(settings get system screen_brightness)
+  if [ "$V" -le 10 ] 2>/dev/null; then settings put system screen_brightness $B; fi
+fi
+rm -f $P
+`;
+
 function tabletFiles() {
   const pub = path.join(ROOT, 'public');
   const files = fs.readdirSync(pub).filter((f) => fs.statSync(path.join(pub, f)).isFile())
@@ -188,7 +209,7 @@ async function syncTablet() {
     const files = tabletFiles();
     const hash = crypto.createHash('sha1');
     files.forEach(([n, b]) => hash.update(n).update(b));
-    hash.update(BOOT_SCRIPT).update(CHARGE_SCRIPT);
+    hash.update(BOOT_SCRIPT).update(CHARGE_SCRIPT).update(UNDIM_SCRIPT);
     const h = hash.digest('hex');
     if (h === syncedHash) return;
     const tmp = path.join(os.tmpdir(), 'tablet-deck-sync');
@@ -197,11 +218,13 @@ async function syncTablet() {
     for (const [n, b] of files) fs.writeFileSync(path.join(tmp, n), b);
     fs.writeFileSync(path.join(tmp, 'deck.sh'), BOOT_SCRIPT.replace(/\r\n/g, '\n'));
     fs.writeFileSync(path.join(tmp, 'deck-charge.sh'), CHARGE_SCRIPT.replace(/\r\n/g, '\n'));
+    fs.writeFileSync(path.join(tmp, 'deck-undim.sh'), UNDIM_SCRIPT.replace(/\r\n/g, '\n'));
     await adbT(['shell', 'rm -rf /data/local/tmp/deck-sync']);
     if ((await adbT(['push', tmp, '/data/local/tmp/deck-sync'], 30000)) === null) throw new Error('push');
     const r = await su(
       // Copiar encima (sin borrar la carpeta antes): así nunca hay un instante sin archivos (404).
-      `mkdir -p ${TABLET_DIR} && cp -f /data/local/tmp/deck-sync/* ${TABLET_DIR}/ && rm -f ${TABLET_DIR}/deck.sh ${TABLET_DIR}/deck-charge.sh; ` +
+      `mkdir -p ${TABLET_DIR} && cp -f /data/local/tmp/deck-sync/* ${TABLET_DIR}/ && rm -f ${TABLET_DIR}/deck.sh ${TABLET_DIR}/deck-charge.sh ${TABLET_DIR}/deck-undim.sh; ` +
+      `cp /data/local/tmp/deck-sync/deck-undim.sh /data/adb/deck-undim.sh && chmod 755 /data/adb/deck-undim.sh; ` +
       `cp /data/local/tmp/deck-sync/deck.sh /data/adb/service.d/deck.sh && chmod 755 /data/adb/service.d/deck.sh; ` +
       `cp /data/local/tmp/deck-sync/deck-charge.sh /data/adb/service.d/deck-charge.sh && chmod 755 /data/adb/service.d/deck-charge.sh; ` +
       // Arrancar el límite de carga ya (si no está corriendo); en cada reinicio lo arranca Magisk.
@@ -289,7 +312,9 @@ setInterval(async () => {
 // Atenuar (después de un rato sin tocarla) y volver al brillo anterior.
 // El brillo previo se guarda en disco: si el servidor se reinicia o la página se recarga
 // mientras la tablet está atenuada, igual se puede volver al brillo de antes.
-const DIM_LEVEL = 6;
+// 10 = el mínimo que acepta Android en esta tablet (mScreenBrightnessSettingMinimum). Más abajo queda
+// fuera de rango: el control de brillo de Android se comporta raro y no siempre se puede volver a subir.
+const DIM_LEVEL = 10;
 const BRIGHT_FILE = path.join(ROOT, 'tablet-bright.json');
 let tabBrightBefore = null;
 try { tabBrightBefore = JSON.parse(fs.readFileSync(BRIGHT_FILE, 'utf8')).before || null; } catch {}
@@ -300,18 +325,23 @@ async function tabBrightness() {
 async function tabDim() {
   if (!serial) return { ok: false };
   const v = await tabBrightness();
-  if (v != null && v > 10) {
+  if (v != null && v > DIM_LEVEL) {
     tabBrightBefore = v;
     try { fs.writeFileSync(BRIGHT_FILE, JSON.stringify({ before: v })); } catch {}
   }
   await adbT(['shell', 'settings', 'put', 'system', 'screen_brightness', String(DIM_LEVEL)]);
+  // En la tablet: el primer toque restaura el brillo aunque para entonces ya no haya ADB.
+  // Cómo dejarlo corriendo (probado en la SM-T280 con Magisk): con "trap '' HUP" sobrevive al cierre de la
+  // sesión de adb (nohup no alcanza, y setsid/nohup de busybox no pueden ejecutar sh bajo SELinux). A cambio,
+  // la sesión de adb queda abierta: por eso no se espera y se corta a los 3 s; el script sigue en la tablet.
+  if (serial) adb(['-s', serial, 'shell', `su -c "trap '' HUP; sh /data/adb/deck-undim.sh ${tabBrightBefore || 52} </dev/null >/dev/null 2>&1 & sleep 1"`], 3000);
   return { ok: true };
 }
 // Solo restaura si la tablet sigue atenuada, así no pisa un brillo que se cambió a mano.
 async function tabUndim() {
   if (!serial) return { ok: false };
   const v = await tabBrightness();
-  if (v != null && v > 10) return { ok: true };
+  if (v != null && v > DIM_LEVEL) return { ok: true };
   await adbT(['shell', 'settings', 'put', 'system', 'screen_brightness', String(tabBrightBefore || 52)]);
   return { ok: true };
 }
